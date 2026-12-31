@@ -16,7 +16,7 @@ const slide = z.union([
 ])
 const schema = z.strictObject({ mock: z.boolean(), slides: z.array(slide).min(4) })
 
-export function loadDemoDeck(path = new URL('./data/wrapped.mock.json', import.meta.url)) {
+export function loadDeck(path: string | URL = 'server/data/wrapped.mock.json') {
   const deck: Deck = schema.parse(JSON.parse(readFileSync(path, 'utf8')))
   const ids = new Set<string>()
   for (const slide of deck.slides) {
@@ -33,13 +33,6 @@ export function loadDemoDeck(path = new URL('./data/wrapped.mock.json', import.m
       throw new Error(`Choix ou réponse invalides : ${slide.id}`)
     }
   }
-  const [chapter, stat, choice] = deck.slides
-  const podium = deck.slides.at(-1)
-  if (!deck.mock || chapter?.type !== 'chapter' || stat?.type !== 'stat' ||
-      choice?.type !== 'question' || choice.mode !== 'choice' || podium?.type !== 'leaderboard') {
-    throw new Error('La démo M1 attend un chapitre, une statistique, un QCM et un podium final.')
-  }
-  return [chapter, stat, { ...choice, mode: 'choice' as const }, podium] as const
+  if (deck.slides.at(-1)?.type !== 'leaderboard') throw new Error('Le scénario doit finir sur un classement.')
+  return deck
 }
-
-export type DemoDeck = ReturnType<typeof loadDemoDeck>

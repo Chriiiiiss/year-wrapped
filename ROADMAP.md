@@ -16,7 +16,7 @@ Préparer le build, le lancement monoprocessus et la route de santé. Lorsque le
 
 ## M3 · Scénario complet
 
-Brancher les 24 slides, les variantes de choix, l’estimation numérique, le classement intermédiaire et le podium. Ajouter l’indicateur de progression et le temps écoulé côté TV. Maintenir une origine de temps stable après retour de veille de la TV, par exemple via une date de début stockée côté hôte par room.
+Brancher les 37 slides du scénario réel (six chapitres, douze questions, classement intermédiaire en s18 et podium final en s37), les variantes de choix, l’estimation numérique, le classement intermédiaire et le podium. Ajouter l’indicateur de progression et le temps écoulé côté TV. Maintenir une origine de temps stable après retour de veille de la TV, par exemple via une date de début stockée côté hôte par room.
 
 **Démo** — Parcourir les six chapitres. Tester zéro vote, deux estimations à égalité, un retardataire et quinze pseudos. Vérifier que l’animateur ne compte pas comme joueur.
 
