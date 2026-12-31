@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
 import { create } from 'zustand'
-import type { ClientToServerEvents, Me, ServerToClientEvents, State } from '../../shared/contract'
+import type { Answer, ClientToServerEvents, Me, ServerToClientEvents, State } from '../../shared/contract'
 
 type Connection = 'connecting' | 'syncing' | 'ready' | 'offline'
 type Role = 'host' | 'player'
@@ -137,8 +137,8 @@ export function usePartySocket(pathname: string) {
     advance(version: number) {
       return send(socket => socket.timeout(4000).emitWithAck('host:advance', { version }))
     },
-    vote(slideId: string, index: number) {
-      return send(socket => socket.timeout(4000).emitWithAck('player:answer', { slideId, answer: { kind: 'option', index } }), true)
+    vote(slideId: string, answer: Answer) {
+      return send(socket => socket.timeout(4000).emitWithAck('player:answer', { slideId, answer }), true)
     },
   }
 }

@@ -1,6 +1,6 @@
 # Wrapped Party 2026
 
-M1 est une démo locale : lobby, chapitre « Voyages », statistique, un QCM et podium. La partie reste en mémoire ; un arrêt du serveur l’efface.
+Le serveur joue le scénario complet : chapitres, statistiques, questions en cinq formats (choix, vrai ou faux, prénom, anecdote, estimation), classement intermédiaire et podium final. Sans `DECK_PATH`, il charge le mock de 24 slides. La partie reste en mémoire ; un arrêt du serveur l’efface.
 
 ## Lancer la démo
 
@@ -36,7 +36,18 @@ Ouvrir l’URL `Network` affichée par Vite, suivie de `/host`, sur l’ordinate
 2. Scanner le QR avec deux téléphones (ou utiliser un téléphone et une fenêtre privée sur l’ordinateur). On peut aussi ouvrir `/` et saisir le code manuellement. Choisir deux pseudos distincts.
 3. Sur la TV, appuyer trois fois sur Espace (ou cliquer sur le bouton de progression) pour atteindre le QCM. Le premier invité choisit **Japon** et valide, le second choisit **Italie** et valide.
 4. Rafraîchir le premier téléphone dans le même onglet avant la révélation : Japon est toujours sélectionné et « Réponse enregistrée » s’affiche. La TV indique **2/2**.
-5. Appuyer sur Espace pour révéler : **+100** et **+0** sur les téléphones. Appuyer encore pour afficher le podium puis rafraîchir la TV : le classement et les scores restent en place. `npm run check` rejoue aussi l’ancienne commande de révélation et vérifie qu’elle ne modifie aucun score.
+5. Appuyer sur Espace pour révéler : **+100** et **+0** sur les téléphones. Continuer avec Espace à travers les 24 slides du mock jusqu’au podium final, puis rafraîchir la TV : le classement et les scores restent en place. `npm run check` rejoue aussi l’ancienne commande de révélation et vérifie qu’elle ne modifie aucun score.
+
+### Répéter le scénario réel
+
+Le deck privé reste hors du dépôt, du build client et du dossier public. Valider le fichier puis le charger au démarrage :
+
+```sh
+node scripts/check-deck.mjs server/data/wrapped.live.json --live
+DECK_PATH=server/data/wrapped.live.json HOST_KEY='choisir-une-cle' npm run dev
+```
+
+La TV affiche la position (par exemple 18/37) et les minutes écoulées depuis la première slide ; l’heure de départ est gardée dans l’onglet hôte et survit au rechargement. Le classement intermédiaire laisse entrer les retardataires ; le podium final ferme les inscriptions. La mention DÉMO n’apparaît que pour un deck dont `mock` vaut `true`.
 
 ## Fichiers utiles
 
@@ -47,7 +58,7 @@ Ouvrir l’URL `Network` affichée par Vite, suivie de `/host`, sur l’ordinate
 | DESIGN.md | Composition TV et mobile |
 | ROADMAP.md | Démonstrations à valider dans l’ordre |
 | shared/contract.ts | Types du JSON et échanges Socket.IO |
-| server/data/wrapped.mock.json | Scénario de démo à charger côté serveur |
+| server/data/wrapped.mock.json | Scénario de démo de 24 slides chargé par défaut côté serveur |
 | server/data/respondents.mock.json | 15 profils de référence pour relire les chiffres, inutiles à l’exécution |
 | scripts/check-deck.mjs | Validation locale du scénario |
 
@@ -69,7 +80,7 @@ Avec Node 22 ou 24, `npm ci`, `npm run check` et `npm run build` préparent et v
 PUBLIC_ORIGIN=http://localhost:3100 HOST_KEY=demo-local-2026 npm start
 ```
 
-Ouvrir `http://localhost:3100/host` ; `/api/health` répond avec `{"ok":true}`. `PUBLIC_ORIGIN` est l'origine publique complète, sans chemin ; elle détermine le QR et l'origine acceptée par Socket.IO. `PORT` vaut 3100 par défaut. `HOST_KEY` est obligatoire et doit rester secrète. `DECK_PATH` peut désigner un fichier JSON externe lisible au démarrage ; sans cette variable, le mock fourni est utilisé. Le fichier est validé au démarrage et doit encore respecter la structure de la manche M1 : chapitre, statistique, QCM, puis podium final. Les autres formats et le scénario complet restent pour M3. Un deck non mock est refusé pour cette démo.
+Ouvrir `http://localhost:3100/host` ; `/api/health` répond avec `{"ok":true}`. `PUBLIC_ORIGIN` est l'origine publique complète, sans chemin ; elle détermine le QR et l'origine acceptée par Socket.IO. `PORT` vaut 3100 par défaut. `HOST_KEY` est obligatoire et doit rester secrète. `DECK_PATH` peut désigner un fichier JSON externe lisible au démarrage ; sans cette variable, le mock fourni est utilisé. Le fichier est validé au démarrage (identifiants uniques, bornes et réponses cohérentes, classement en dernière slide) et toutes ses slides sont jouées, mock ou réel.
 
 ### Déploiement préparé, non exécuté
 

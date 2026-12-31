@@ -90,6 +90,7 @@ label { display: block; font-size: .92rem; font-weight: 800; margin-bottom: .35r
 .vote-tally { padding: .35em .8em; border: 2px solid var(--ink); border-radius: 40px; font-size: clamp(.95rem, 1.4vw, 1.45rem); font-weight: 700; white-space: nowrap; }
 .vote-tally strong { margin-left: .35em; font-variant-numeric: tabular-nums; }
 .question-content > h1 { font-size: clamp(2.65rem, min(6.3vw, 13vh), 7.5rem); max-width: 17ch; text-wrap: initial; }
+.question-content > h1.long { font-size: clamp(2.1rem, min(4.4vw, 8.5vh), 5.4rem); max-width: 24ch; }
 .tv-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.45rem, 1.1vw, 1rem); }
 .tv-options li { display: flex; align-items: center; gap: .45em; background: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px var(--ink); padding: .16em .4em; font-size: clamp(1.7rem, min(3.35vw, 5.2vh), 3.65rem); }
 .tv-options li.correct { background: var(--lime); }
@@ -97,10 +98,20 @@ label { display: block; font-size: .92rem; font-weight: 800; margin-bottom: .35r
 .option-count { margin-left: auto; font-size: .65em; font-weight: 820; font-variant-numeric: tabular-nums; }
 .tv-check { font-size: .7em; }
 .solution-note { font-weight: 780; font-size: clamp(1.18rem, 2vw, 2.25rem); }
+.tv-options.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tv-options.many li { font-size: clamp(1.1rem, min(2.2vw, 3.6vh), 2.4rem); }
+.tv-quote { position: relative; width: fit-content; max-width: 30ch; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px var(--ink); padding: .35em .7em; font-size: clamp(1.4rem, 2.7vw, 3rem); font-weight: 760; font-style: italic; transform: rotate(-1deg); }
+.tv-bounds { font-size: clamp(1.5rem, 3vw, 3.3rem); font-weight: 760; }
+.tv-bounds strong { font-variant-numeric: tabular-nums; }
+.tv-target { display: flex; align-items: baseline; gap: .4em 1.4rem; flex-wrap: wrap; }
+.tv-target strong { font-family: var(--title); font-size: clamp(4rem, min(12vw, 18vh), 12rem); line-height: .95; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.tv-target p { font-size: clamp(1.3rem, 2.4vw, 2.7rem); font-weight: 800; }
+.stage-progress { display: flex; gap: 1em; font-weight: 750; font-size: clamp(.8rem, 1vw, 1.1rem); font-variant-numeric: tabular-nums; opacity: .75; white-space: nowrap; }
 
 .podium-content { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 4vw; align-items: center; }
 .podium-title { position: relative; width: fit-content; background: var(--paper); border: 2px solid var(--ink); padding: clamp(1rem, 3.2vw, 3.5rem); box-shadow: 7px 7px var(--ink); }
 .podium-title h1 { margin-top: .12em; font-size: clamp(3rem, 7.1vw, 8.5rem); text-wrap: initial; }
+.podium-title.midway h1 { font-size: clamp(2.2rem, 4.3vw, 5.2rem); }
 .podium-spark { width: 21%; position: absolute; right: -7%; bottom: -16%; color: var(--lavender); }
 .ranking { display: grid; gap: .6rem; }
 .ranking li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5em; border: 2px solid var(--ink); padding: .2em .48em; background: var(--paper); font-size: clamp(1.4rem, 3.05vw, 3.5rem); font-weight: 750; }
@@ -135,6 +146,11 @@ label { display: block; font-size: .92rem; font-weight: 800; margin-bottom: .35r
 .phone-option.selected { background: var(--lime); box-shadow: 2px 2px var(--ink); }
 .phone-option .option-letter { font-size: .78rem; width: 1.95rem; }
 .phone-check { margin-left: auto; font-size: 1.18rem; font-weight: 950; }
+.phone-quote { margin: 0 0 .9rem; border-left: 4px solid var(--pink); padding: .2rem .75rem; font-size: 1.1rem; font-weight: 750; font-style: italic; }
+.phone-estimate { margin-bottom: .75rem; }
+.phone-estimate input { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.phone-estimate input[aria-invalid="true"] { border-color: #842902; }
+.estimate-confirmed { min-height: 50px; border: 2px solid var(--ink); border-radius: 12px; padding: .4rem .85rem; background: var(--lime); font-size: 1.6rem; font-weight: 850; font-variant-numeric: tabular-nums; }
 .vote-actions { position: sticky; bottom: 0; display: grid; gap: .45rem; margin-top: auto; margin-bottom: calc(-1 * max(16px, env(safe-area-inset-bottom))); background: var(--paper); padding: .5rem 0 max(16px, env(safe-area-inset-bottom)); }
 .confirmed { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 52px; border: 2px solid var(--ink); border-radius: 12px; background: var(--lime); font-weight: 850; }
 .phone-wait { margin: auto 0; padding: 2rem 0; }

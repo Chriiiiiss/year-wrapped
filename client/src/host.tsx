@@ -63,24 +63,60 @@ function Stat({ value, caption }: { value: string; caption: string }) {
 }
 
 function QuestionScreen({ state }: { state: Question }) {
-  if (state.slide.mode !== 'choice') return null
-  const result = state.phase === 'revealed' && state.result.kind === 'option' ? state.result : null
+  const { slide } = state
   return <section className="question-content">
-    <div className="question-top"><p className="eyebrow">{result ? 'La réponse' : 'À vous de jouer'}</p><p className="vote-tally" role="status">Votes <strong>{state.voteCount}/{state.playerCount}</strong></p></div>
-    <h1>{state.slide.prompt}</h1>
-    <ol className="tv-options">
-      {state.slide.options.map((option, index) => <li key={option} className={index === result?.correctIndex ? 'correct' : ''}>
-        <span className="option-letter">{letter(index)}</span><strong>{option}</strong>
-        {index === result?.correctIndex && <span className="tv-check" aria-label="Bonne réponse">✓</span>}
-        {result && <span className="option-count" aria-label={`${result.counts[index] ?? 0} votes`}>{result.counts[index] ?? 0}</span>}
-      </li>)}
-    </ol>
-    {result && <p className="solution-note">{result.explanation}</p>}
+    <div className="question-top"><p className="eyebrow">{state.phase === 'revealed' ? 'La réponse' : 'À vous de jouer'}</p><p className="vote-tally" role="status">Votes <strong>{state.voteCount}/{state.playerCount}</strong></p></div>
+    <h1 className={slide.prompt.length > 70 ? 'long' : undefined}>{slide.prompt}</h1>
+    {slide.mode === 'story' && <blockquote className="tv-quote">« {slide.quote} »</blockquote>}
+    {slide.mode === 'estimate' ? <Estimate state={state} min={slide.min} max={slide.max} /> : <Choices state={state} options={slide.options} lettered={slide.mode !== 'boolean'} />}
+    {state.phase === 'revealed' && <p className="solution-note">{state.result.explanation}</p>}
   </section>
 }
 
-function Podium({ state }: { state: Display<'leaderboard'> }) {
-  return <section className="podium-content"><div className="podium-title"><p className="eyebrow">Fin de la partie</p><h1>Le podium</h1><Spark className="podium-spark" /></div>
+function Choices({ state, options, lettered }: { state: Question; options: string[]; lettered: boolean }) {
+  const result = state.phase === 'revealed' && state.result.kind === 'option' ? state.result : null
+  return <ol className={`tv-options${options.length > 6 ? ' many' : ''}`}>
+    {options.map((option, index) => <li key={option} className={index === result?.correctIndex ? 'correct' : ''}>
+      {lettered && <span className="option-letter">{letter(index)}</span>}<strong>{option}</strong>
+      {index === result?.correctIndex && <span className="tv-check" aria-label="Bonne réponse">✓</span>}
+      {result && <span className="option-count" aria-label={`${result.counts[index] ?? 0} votes`}>{result.counts[index] ?? 0}</span>}
+    </li>)}
+  </ol>
+}
+
+function Estimate({ state, min, max }: { state: Question; min: number; max: number }) {
+  const result = state.phase === 'revealed' && state.result.kind === 'number' ? state.result : null
+  if (!result) return <p className="tv-bounds">Un nombre entier entre <strong>{min}</strong> et <strong>{max}</strong></p>
+  const distance = result.closestDistance
+  return <div className="tv-target">
+    <strong>{result.target.toLocaleString('fr-FR')}</strong>
+    <p>{distance === null ? 'Aucune estimation reçue.' : distance === 0 ? 'Au moins une estimation exacte.' : `Meilleur écart : ${distance.toLocaleString('fr-FR')}`}</p>
+  </div>
+}
+
+// Origine du chronomètre gardée par room dans l’onglet hôte, pour survivre à la veille et au rechargement.
+function useElapsedMinutes(code: string | undefined, started: boolean) {
+  const [start, setStart] = useState<number | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!code || !started) return setStart(null)
+    const key = `wrapped:host:start:${code}`
+    const saved = Number(sessionStorage.getItem(key))
+    const value = Number.isFinite(saved) && saved > 0 ? saved : Date.now()
+    sessionStorage.setItem(key, String(value))
+    setStart(value)
+  }, [code, started])
+  useEffect(() => {
+    if (start === null) return
+    setNow(Date.now())
+    const timer = setInterval(() => setNow(Date.now()), 5000)
+    return () => clearInterval(timer)
+  }, [start])
+  return start === null ? 0 : Math.max(0, Math.floor((now - start) / 60_000))
+}
+
+function Ranking({ state, final }: { state: Display<'leaderboard'>; final: boolean }) {
+  return <section className="podium-content"><div className={`podium-title${final ? '' : ' midway'}`}><p className="eyebrow">{final ? 'Fin de la partie' : 'À mi-parcours'}</p><h1>{final ? 'Le podium' : 'Le classement'}</h1><Spark className="podium-spark" /></div>
     {state.ranking.length ? <ol className={`ranking${state.ranking.length > 6 ? ' compact' : ''}`}>
       {state.ranking.map(({ nickname, rank, score }) => <li key={nickname} data-rank={rank}>
         <span className="rank-number" aria-label={`Rang ${rank}`}>{String(rank).padStart(2, '0')}</span><strong>{nickname}</strong><span>{score} <small>pts</small></span>
@@ -111,15 +147,17 @@ function Setup({ actions }: { actions: PartyActions }) {
 export function Host({ actions }: { actions: PartyActions }) {
   const { connection, pending, session, state } = useParty()
   const reduced = useReducedMotion()
-  const final = state?.phase === 'display' && state.slide.type === 'leaderboard'
-  const previousPhase = useRef<State['phase']>(undefined)
+  const final = state?.phase === 'display' && state.slide.type === 'leaderboard' && state.position === state.total
+  const minutes = useElapsedMinutes(state?.code, !!state && state.phase !== 'lobby')
+  // Une seule salve, à l’arrivée sur le podium final depuis la slide précédente, jamais après un rechargement.
+  const previousSlide = useRef<string | null | undefined>(undefined)
   const [celebrate, setCelebrate] = useState(false)
-  const phase = state?.phase
+  const slideId = state ? 'slideId' in state ? state.slideId : null : undefined
   useEffect(() => {
-    if (!phase) return
-    setCelebrate(final && previousPhase.current === 'revealed')
-    previousPhase.current = phase
-  }, [phase, final])
+    if (slideId === undefined) return
+    setCelebrate(final && previousSlide.current !== undefined && previousSlide.current !== slideId)
+    previousSlide.current = slideId
+  }, [slideId, final])
   const canAdvance = connection === 'ready' && !pending && !!state && session?.role === 'host' && !final
   const advance = actions.advance
   const version = state?.version
@@ -143,7 +181,7 @@ export function Host({ actions }: { actions: PartyActions }) {
   else if (state.phase === 'open' || state.phase === 'revealed') body = <QuestionScreen state={state} />
   else if (state.slide.type === 'chapter') body = <Chapter {...state.slide} />
   else if (state.slide.type === 'stat') body = <Stat {...state.slide} />
-  else if ('ranking' in state) body = <Podium state={state} />
+  else if ('ranking' in state) body = <Ranking state={state} final={final} />
 
   return <main className={`stage ${tone}`}>
     <header className="stage-header"><Brand />{state.mock && <span className="demo-tag">Démo</span>}</header>
@@ -151,6 +189,7 @@ export function Host({ actions }: { actions: PartyActions }) {
       {body}
       {celebrate && !reduced && <div className="confetti" aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <i key={index} style={{ left: `${7 + index * 9}%`, animationDelay: `${(index % 4) * 29}ms` }} />)}</div>}
     </motion.div>
-    <footer className="stage-footer"><Notice />{!final && <button className="advance" disabled={!canAdvance} onClick={() => void advance(state.version)}>{label} <kbd>Espace</kbd></button>}</footer>
+    <footer className="stage-footer">{state.phase !== 'lobby' && <p className="stage-progress" aria-label={`Slide ${state.position} sur ${state.total}, ${minutes} minutes écoulées`}>
+      <span>{state.position}/{state.total}</span><span>{minutes} min</span></p>}<Notice />{!final && <button className="advance" disabled={!canAdvance} onClick={() => void advance(state.version)}>{label} <kbd>Espace</kbd></button>}</footer>
   </main>
 }

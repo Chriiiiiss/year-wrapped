@@ -4,9 +4,8 @@ import { resolve } from 'node:path'
 import express from 'express'
 import { Server } from 'socket.io'
 import { z } from 'zod'
-import type { ClientToServerEvents, ServerToClientEvents } from '../shared/contract'
-import type { DemoDeck } from './deck'
-import { advance, createRoom, currentSlide, privateState, publicState, submitVote } from './room'
+import type { ClientToServerEvents, Deck, ServerToClientEvents } from '../shared/contract'
+import { advance, createRoom, finished, privateState, publicState, submitVote } from './room'
 import type { Room } from './room'
 
 type Session = { role: 'host' | 'player'; token: string }
@@ -24,7 +23,7 @@ const answerInput = z.strictObject({ slideId: z.string().min(1).max(100), answer
   z.strictObject({ kind: z.literal('number'), value: z.int() }),
 ]) })
 
-export function createPartyServer({ deck, hostKey, origin, production = false }: { deck: DemoDeck; hostKey: string; origin: string; production?: boolean }) {
+export function createPartyServer({ deck, hostKey, origin, production = false }: { deck: Deck; hostKey: string; origin: string; production?: boolean }) {
   const app = express()
   app.disable('x-powered-by')
   app.get('/api/health', (_req, res) => res.json({ ok: true }))
@@ -98,7 +97,7 @@ export function createPartyServer({ deck, hostKey, origin, production = false }:
         return failure(ack, 'Ce code ne correspond à aucune partie.')
       }
       if (socket.data.session) return failure(ack, 'Ce navigateur est déjà dans la partie.')
-      if (currentSlide(room)?.type === 'leaderboard') return failure(ack, 'Cette partie est terminée.')
+      if (finished(room)) return failure(ack, 'Cette partie est terminée.')
       const { nickname } = parsed.data
       if ([...room.players.values()].some(player => player.nickname.toLocaleLowerCase('fr') === nickname.toLocaleLowerCase('fr'))) {
         return failure(ack, 'Ce pseudo est déjà pris.')

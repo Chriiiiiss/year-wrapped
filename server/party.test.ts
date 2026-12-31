@@ -4,7 +4,7 @@ import test from 'node:test'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
 import type { ClientToServerEvents, Me, ServerToClientEvents, State } from '../shared/contract'
-import { loadDemoDeck } from './deck'
+import { loadDeck } from './deck'
 import { createPartyServer } from './party'
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>
@@ -36,9 +36,11 @@ function observe<T>(subscribe: (receive: (value: T) => void) => void) {
 
 // ROADMAP.md, M1 : jouer Japon contre Italie, reprendre les deux rôles et rejouer la version périmée.
 // GAME_ENGINE.md : autorité de l’hôte, réponse unique et projection sans solution avant révélation.
+// ROADMAP.md, M3 : le scénario complet reste accessible jusqu’au podium final.
 test('la reprise conserve le vote, la révélation ne marque qu’une fois et la TV retrouve le podium', async () => {
   const hostKey = 'demo-test-organisateur'
-  const { http, io: server } = createPartyServer({ deck: loadDemoDeck(), hostKey, origin: 'http://localhost:5173' })
+  const deck = loadDeck()
+  const { http, io: server } = createPartyServer({ deck, hostKey, origin: 'http://localhost:5173' })
   const clients: Client[] = []
   try {
     http.listen(0, '127.0.0.1')
@@ -89,7 +91,7 @@ test('la reprise conserve le vote, la révélation ne marque qu’une fois et la
     const open = await first.state(state => state.phase === 'open')
     assert(open.phase === 'open' && open.slide.mode === 'choice')
     assert.equal(open.slideId, 's03')
-    assert.equal(open.total, 4)
+    assert.equal(open.total, deck.slides.length)
     assert.deepEqual(Object.keys(open).sort(), ['code', 'mock', 'phase', 'playerCount', 'position', 'slide', 'slideId', 'total', 'version', 'voteCount'])
     assert.deepEqual(Object.keys(open.slide).sort(), ['mode', 'options', 'prompt', 'type'])
     const japan = open.slide.options.indexOf('Japon')
@@ -123,10 +125,15 @@ test('la reprise conserve le vote, la révélation ne marque qu’une fois et la
 
     const replay = await host.send.emitWithAck('host:advance', { version: open.version })
     assert.equal(replay.ok, false)
-    assert.equal((await host.send.emitWithAck('host:advance', { version: reveal.version })).ok, true)
-    const final = await host.state(state => 'ranking' in state)
+    const last = deck.slides.at(-1)?.id
+    let current: State = reveal
+    while (!('slideId' in current && current.slideId === last)) {
+      const version: number = current.version
+      assert.equal((await host.send.emitWithAck('host:advance', { version })).ok, true)
+      current = await host.state(state => state.version === version + 1)
+    }
+    const final = current
     assert('ranking' in final)
-    assert.equal(final.slideId, 's24')
     assert.equal((await host.send.emitWithAck('host:advance', { version: final.version })).ok, false)
     host.socket.disconnect()
     const newHost = await connect()
@@ -149,7 +156,7 @@ test('la reprise conserve le vote, la révélation ne marque qu’une fois et la
 // DEPLOY.md §5 : limiter les essais de clé organisateur répétés, sans bloquer la bonne clé avant le seuil.
 test('la sixième tentative de clé organisateur en une minute est refusée même avec la bonne clé', async () => {
   const hostKey = 'demo-test-organisateur'
-  const { http, io: server } = createPartyServer({ deck: loadDemoDeck(), hostKey, origin: 'http://localhost:5173' })
+  const { http, io: server } = createPartyServer({ deck: loadDeck(), hostKey, origin: 'http://localhost:5173' })
   http.listen(0, '127.0.0.1')
   await once(http, 'listening')
   const address = http.address()
