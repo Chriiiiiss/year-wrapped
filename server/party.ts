@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
+import { resolve } from 'node:path'
 import express from 'express'
 import { Server } from 'socket.io'
 import { z } from 'zod'
@@ -23,9 +24,19 @@ const answerInput = z.strictObject({ slideId: z.string().min(1).max(100), answer
   z.strictObject({ kind: z.literal('number'), value: z.int() }),
 ]) })
 
-export function createPartyServer({ deck, hostKey, origin }: { deck: DemoDeck; hostKey: string; origin: string }) {
+export function createPartyServer({ deck, hostKey, origin, production = false }: { deck: DemoDeck; hostKey: string; origin: string; production?: boolean }) {
   const app = express()
   app.disable('x-powered-by')
+  app.get('/api/health', (_req, res) => res.json({ ok: true }))
+  app.get('/api/config', (_req, res) => res.json({ publicOrigin: origin }))
+  if (production) {
+    const client = resolve('dist/client')
+    app.use(express.static(client))
+    app.get('/{*path}', (req, res, next) => {
+      if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io/')) return next()
+      res.sendFile(resolve(client, 'index.html'))
+    })
+  }
   const http = createServer(app)
   const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>(http, {
     allowRequest: (request, callback) => callback(null, !request.headers.origin || request.headers.origin === origin),

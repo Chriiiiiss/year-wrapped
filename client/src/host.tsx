@@ -12,7 +12,16 @@ type Display<T extends string> = Extract<State, { phase: 'display'; slide: { typ
 type Question = Extract<State, { phase: 'open' | 'revealed' }>
 
 function Lobby({ state }: { state: Extract<State, { phase: 'lobby' }> }) {
-  const url = new URL(`/join/${state.code}`, window.location.origin)
+  const [origin, setOrigin] = useState<string | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/config', { signal: controller.signal }).then(response => {
+      if (!response.ok) throw new Error('Configuration indisponible')
+      return response.json() as Promise<{ publicOrigin: string }>
+    }).then(config => setOrigin(config.publicOrigin)).catch(() => {})
+    return () => controller.abort()
+  }, [])
+  const url = origin ? new URL(`/join/${state.code}`, origin) : null
   return <section className="lobby-content" aria-labelledby="lobby-title">
     <div className="lobby-main">
       <div className="album-title">
@@ -20,14 +29,14 @@ function Lobby({ state }: { state: Extract<State, { phase: 'lobby' }> }) {
         <h1 id="lobby-title">Notre année <span>2026<Spark className="year-spark" /></span></h1>
         <p className="album-note">Le récap qu’on joue ensemble.</p>
       </div>
-      <div className="invite">
+      {url && <div className="invite">
         <div className="qr-frame"><QRCodeSVG value={url.href} size={160} marginSize={4} title="Scanner pour rejoindre la partie" /></div>
         <div className="invite-text">
           <p>Scanne pour jouer</p>
           <a href={url.href}>{url.host}</a>
           <strong aria-label={`Code ${state.code.split('').join(' ')}`}>{state.code}</strong>
         </div>
-      </div>
+      </div>}
     </div>
     <div className="lobby-guests">
       <h2>{state.playerCount ? `${state.playerCount} ${state.playerCount === 1 ? 'invité' : 'invités'}` : 'En attente des invités'}</h2>

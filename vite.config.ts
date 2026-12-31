@@ -6,8 +6,8 @@ import { devConfig } from './server/dev-config'
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url))
 
-export default defineConfig(() => {
-  const { origin, socketPort } = devConfig()
+export default defineConfig(({ command }) => {
+  const { origin, socketPort } = command === 'serve' ? devConfig() : { origin: new URL('http://localhost:5173'), socketPort: 3100 }
   return {
     root: path('./client'),
     plugins: [react(), tailwind()],

@@ -58,3 +58,23 @@ Ouvrir l’URL `Network` affichée par Vite, suivie de `/host`, sur l’ordinate
 3. Calculer le dénominateur de chaque statistique à partir des réponses renseignées. Conserver les zéros explicites. Une tranche « 9 ou plus » permet un comptage par seuil. Une mention « beaucoup » ne donne aucune durée. Pour chaque QCM, vérifier l’unicité de la bonne réponse, y compris les égalités.
 4. Mettre à jour chaque énoncé, choix, indice, citation, explication et borne numérique. Les alias des répondants viennent du formulaire. Vérifier les illustrations sur TV, puis passer mock à false après relecture.
 5. Exécuter `node scripts/check-deck.mjs server/data/wrapped.live.json --live`. Faire une répétition complète et démarrer une partie vierge pour les invités. Conserver la démo pour le développement local.
+
+## M2 : préparation de production
+
+La partie reste en mémoire : un redémarrage ou redéploiement efface la room, les votes et les scores. Ne pas redéployer pendant une partie. La reprise après une coupure ou un rechargement utilise le jeton du même onglet ; elle ne survit pas à la fermeture de cet onglet.
+
+Avec Node 22 ou 24, `npm ci`, `npm run check` et `npm run build` préparent et vérifient le projet. Pour un essai local du build :
+
+```sh
+PUBLIC_ORIGIN=http://localhost:3100 HOST_KEY=demo-local-2026 npm start
+```
+
+Ouvrir `http://localhost:3100/host` ; `/api/health` répond avec `{"ok":true}`. `PUBLIC_ORIGIN` est l'origine publique complète, sans chemin ; elle détermine le QR et l'origine acceptée par Socket.IO. `PORT` vaut 3100 par défaut. `HOST_KEY` est obligatoire et doit rester secrète. `DECK_PATH` peut désigner un fichier JSON externe lisible au démarrage ; sans cette variable, le mock fourni est utilisé. Le fichier est validé au démarrage et doit encore respecter la structure de la manche M1 : chapitre, statistique, QCM, puis podium final. Les autres formats et le scénario complet restent pour M3. Un deck non mock est refusé pour cette démo.
+
+### Déploiement préparé, non exécuté
+
+Le fichier `compose.yaml` prévoit un projet isolé avec Node et Caddy, HTTPS automatique et WebSocket ; aucun port applicatif n'est publié. Copier `.env.example` vers `.env`, renseigner l'origine HTTPS, le même domaine dans `SITE_ADDRESS` et une clé forte, puis protéger ce fichier. Pour un mock externe, placer le JSON dans `data/`, définir `DECK_PATH=/data/<fichier>.json` et redémarrer l'application. Ne jamais commiter les données privées ou la clé.
+
+Après autorisation et vérification de l'hôte, du DNS, du pare-feu et de la disponibilité des ports 80/443, lancer `./scripts/redeploy.sh` depuis le répertoire du projet sur le serveur. Cette commande reconstruit et attend la disponibilité des services ; vérifier ensuite `/api/health` en HTTPS et effectuer la démo M2 sur un téléphone en 4G/5G. Ne pas la lancer avant présentation et validation des changements de l'infrastructure. Caddy doit pouvoir obtenir son certificat sur 80/443. Si un autre service reprend ces ports, il faut d'abord convenir d'un proxy partagé ; ne pas l'arrêter ni le modifier automatiquement.
+
+**Avant toute mise en ligne :** la limitation des tentatives de création et de connexion mentionnée dans le relevé d'infrastructure reste à ajouter et vérifier. La configuration Docker/Caddy n'a pas encore été testée localement lorsque le moteur Docker est indisponible. Le test HTTPS, la lecture du QR, la mise en veille et la reprise sur un téléphone en réseau mobile restent à faire après validation de l'infrastructure.
