@@ -1,0 +1,147 @@
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
+import { motion, useReducedMotion } from 'motion/react'
+import type { Chapter as ChapterSlide, State } from '../../shared/contract'
+import { Plane, Spark } from './art'
+import { useParty } from './party'
+import type { PartyActions } from './party'
+import { Brand, letter, Notice } from './shared-ui'
+
+type Display<T extends string> = Extract<State, { phase: 'display'; slide: { type: T } }>
+type Question = Extract<State, { phase: 'open' | 'revealed' }>
+
+function Lobby({ state }: { state: Extract<State, { phase: 'lobby' }> }) {
+  const url = new URL(`/join/${state.code}`, window.location.origin)
+  return <section className="lobby-content" aria-labelledby="lobby-title">
+    <div className="lobby-main">
+      <div className="album-title">
+        <p className="eyebrow">L’album du Nouvel An</p>
+        <h1 id="lobby-title">Notre année <span>2026<Spark className="year-spark" /></span></h1>
+        <p className="album-note">Le récap qu’on joue ensemble.</p>
+      </div>
+      <div className="invite">
+        <div className="qr-frame"><QRCodeSVG value={url.href} size={160} marginSize={4} title="Scanner pour rejoindre la partie" /></div>
+        <div className="invite-text">
+          <p>Scanne pour jouer</p>
+          <a href={url.href}>{url.host}</a>
+          <strong aria-label={`Code ${state.code.split('').join(' ')}`}>{state.code}</strong>
+        </div>
+      </div>
+    </div>
+    <div className="lobby-guests">
+      <h2>{state.playerCount ? `${state.playerCount} ${state.playerCount === 1 ? 'invité' : 'invités'}` : 'En attente des invités'}</h2>
+      {!!state.players.length && <ul aria-label="Invités inscrits">{state.players.map(nickname => <li key={nickname}>{nickname}</li>)}</ul>}
+    </div>
+  </section>
+}
+
+function Chapter({ title, subtitle }: ChapterSlide) {
+  return <section className="chapter-content">
+    <div className="chapter-copy"><p className="eyebrow">Le chapitre</p><h1>{title}</h1><p>{subtitle}</p></div>
+    <div className="travel-art"><Spark className="travel-spark" /><Plane className="travel-plane" /></div>
+  </section>
+}
+
+function Stat({ value, caption }: { value: string; caption: string }) {
+  const fraction = /^(\d+)( sur \d+)$/.exec(value)
+  return <section className="stat-content">
+    <p className="eyebrow">Dans les chiffres</p>
+    <h1 className="stat-number">{fraction ? <>{fraction[1]}<span>{fraction[2]}</span></> : value}</h1>
+    <p className="stat-caption">{caption}</p>
+    <Plane className="stat-plane" />
+  </section>
+}
+
+function QuestionScreen({ state }: { state: Question }) {
+  if (state.slide.mode !== 'choice') return null
+  const result = state.phase === 'revealed' && state.result.kind === 'option' ? state.result : null
+  return <section className="question-content">
+    <div className="question-top"><p className="eyebrow">{result ? 'La réponse' : 'À vous de jouer'}</p><p className="vote-tally" role="status">Votes <strong>{state.voteCount}/{state.playerCount}</strong></p></div>
+    <h1>{state.slide.prompt}</h1>
+    <ol className="tv-options">
+      {state.slide.options.map((option, index) => <li key={option} className={index === result?.correctIndex ? 'correct' : ''}>
+        <span className="option-letter">{letter(index)}</span><strong>{option}</strong>
+        {index === result?.correctIndex && <span className="tv-check" aria-label="Bonne réponse">✓</span>}
+        {result && <span className="option-count" aria-label={`${result.counts[index] ?? 0} votes`}>{result.counts[index] ?? 0}</span>}
+      </li>)}
+    </ol>
+    {result && <p className="solution-note">{result.explanation}</p>}
+  </section>
+}
+
+function Podium({ state }: { state: Display<'leaderboard'> }) {
+  return <section className="podium-content"><div className="podium-title"><p className="eyebrow">Fin de la partie</p><h1>Le podium</h1><Spark className="podium-spark" /></div>
+    {state.ranking.length ? <ol className={`ranking${state.ranking.length > 6 ? ' compact' : ''}`}>
+      {state.ranking.map(({ nickname, rank, score }) => <li key={nickname} data-rank={rank}>
+        <span className="rank-number" aria-label={`Rang ${rank}`}>{String(rank).padStart(2, '0')}</span><strong>{nickname}</strong><span>{score} <small>pts</small></span>
+      </li>)}
+    </ol> : <p>Aucun invité dans cette partie.</p>}
+  </section>
+}
+
+function Setup({ actions }: { actions: PartyActions }) {
+  const { connection, pending, session } = useParty()
+  const [key, setKey] = useState('')
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!key.trim()) return
+    await actions.create(key.trim())
+  }
+  return <main className="setup-bg"><div className="setup-card">
+    <Brand /><p className="eyebrow">Espace organisateur</p><h1>Ouvrir la partie</h1>
+    {!session && <form onSubmit={submit}>
+      <label htmlFor="host-key">Clé organisateur</label>
+      <input id="host-key" type="password" autoComplete="off" required maxLength={256} value={key} onChange={event => setKey(event.currentTarget.value)} />
+      <button className="primary" disabled={connection !== 'ready' || pending || !key.trim()}>{pending ? 'Ouverture…' : 'Créer la partie'}</button>
+    </form>}
+    <Notice />
+  </div><Spark className="setup-spark" /></main>
+}
+
+export function Host({ actions }: { actions: PartyActions }) {
+  const { connection, pending, session, state } = useParty()
+  const reduced = useReducedMotion()
+  const final = state?.phase === 'display' && state.slide.type === 'leaderboard'
+  const previousPhase = useRef<State['phase']>(undefined)
+  const [celebrate, setCelebrate] = useState(false)
+  const phase = state?.phase
+  useEffect(() => {
+    if (!phase) return
+    setCelebrate(final && previousPhase.current === 'revealed')
+    previousPhase.current = phase
+  }, [phase, final])
+  const canAdvance = connection === 'ready' && !pending && !!state && session?.role === 'host' && !final
+  const advance = actions.advance
+  const version = state?.version
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.code !== 'Space' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (event.target instanceof Element && event.target.closest('input,textarea,select,button,a,[contenteditable]')) return
+      if (!canAdvance || version === undefined) return
+      event.preventDefault()
+      void advance(version)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [canAdvance, version, advance])
+
+  if (!state || session?.role !== 'host') return <Setup actions={actions} />
+  const tone = state.phase === 'lobby' ? 'lobby' : state.phase === 'open' ? 'question' : state.phase === 'revealed' ? 'reveal' : state.slide.type
+  const label = state.phase === 'lobby' ? 'Démarrer' : state.phase === 'open' ? 'Révéler la réponse' : 'Continuer'
+  let body
+  if (state.phase === 'lobby') body = <Lobby state={state} />
+  else if (state.phase === 'open' || state.phase === 'revealed') body = <QuestionScreen state={state} />
+  else if (state.slide.type === 'chapter') body = <Chapter {...state.slide} />
+  else if (state.slide.type === 'stat') body = <Stat {...state.slide} />
+  else if ('ranking' in state) body = <Podium state={state} />
+
+  return <main className={`stage ${tone}`}>
+    <header className="stage-header"><Brand />{state.mock && <span className="demo-tag">Démo</span>}</header>
+    <motion.div className="stage-body" key={state.version} initial={reduced ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .24 }}>
+      {body}
+      {celebrate && !reduced && <div className="confetti" aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <i key={index} style={{ left: `${7 + index * 9}%`, animationDelay: `${(index % 4) * 29}ms` }} />)}</div>}
+    </motion.div>
+    <footer className="stage-footer"><Notice />{!final && <button className="advance" disabled={!canAdvance} onClick={() => void advance(state.version)}>{label} <kbd>Espace</kbd></button>}</footer>
+  </main>
+}

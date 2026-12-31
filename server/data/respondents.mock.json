@@ -1,0 +1,261 @@
+[
+  {
+    "name": "Lina",
+    "plane": false,
+    "dream": "Japon",
+    "travelStory": null,
+    "regret": "un tapis de marche",
+    "books": 3,
+    "app": "TikTok",
+    "cinema": "9+",
+    "concerts": "4+",
+    "party": "Quelques sorties par-ci par-là",
+    "brokePledge": true,
+    "newSport": true,
+    "events": [
+      "adoption",
+      "excuse pour annuler une soirée"
+    ]
+  },
+  {
+    "name": "Noé",
+    "plane": true,
+    "dream": "Italie",
+    "travelStory": null,
+    "regret": null,
+    "books": 0,
+    "app": "Instagram",
+    "cinema": "1-3",
+    "concerts": "2",
+    "party": "Un bon équilibre",
+    "brokePledge": false,
+    "newSport": false,
+    "events": [
+      "déménagement",
+      "manif",
+      "excuse pour annuler une soirée"
+    ]
+  },
+  {
+    "name": "Camille",
+    "plane": false,
+    "dream": "Japon",
+    "travelStory": null,
+    "regret": "une machine à glaçons",
+    "books": 1,
+    "app": "TikTok",
+    "cinema": "4-8",
+    "concerts": "1",
+    "party": "Quelques sorties par-ci par-là",
+    "brokePledge": false,
+    "newSport": true,
+    "events": [
+      "manif",
+      "excuse pour annuler une soirée"
+    ]
+  },
+  {
+    "name": "Zoé",
+    "plane": true,
+    "dream": "Islande",
+    "travelStory": "J’ai pris un train pour Vienne. Je voulais aller en Autriche, j’ai fini en Isère.",
+    "regret": null,
+    "books": 7,
+    "app": "X",
+    "cinema": null,
+    "concerts": "2",
+    "party": "Un agenda de ministre",
+    "brokePledge": true,
+    "newSport": false,
+    "events": [
+      "déménagement"
+    ]
+  },
+  {
+    "name": "Yanis",
+    "plane": false,
+    "dream": "Mexique",
+    "travelStory": null,
+    "regret": null,
+    "books": 2,
+    "app": null,
+    "cinema": "1-3",
+    "concerts": "1",
+    "party": "Un bon équilibre",
+    "brokePledge": true,
+    "newSport": true,
+    "events": [
+      "excuse pour annuler une soirée"
+    ]
+  },
+  {
+    "name": "Max",
+    "plane": true,
+    "dream": "Japon",
+    "travelStory": null,
+    "regret": "un kayak gonflable",
+    "books": 0,
+    "app": "TikTok",
+    "cinema": "9+",
+    "concerts": null,
+    "party": "J’ai besoin de repos",
+    "brokePledge": false,
+    "newSport": false,
+    "events": [],
+    "regretNote": "Le kayak a fait une sortie. Depuis, il occupe le couloir."
+  },
+  {
+    "name": "Lou",
+    "plane": true,
+    "dream": "Canada",
+    "travelStory": null,
+    "regret": null,
+    "books": 11,
+    "app": "Reddit",
+    "cinema": "4-8",
+    "concerts": "4+",
+    "party": "Quelques sorties par-ci par-là",
+    "brokePledge": true,
+    "newSport": true,
+    "events": [
+      "manif",
+      "excuse pour annuler une soirée"
+    ]
+  },
+  {
+    "name": "Jules",
+    "plane": false,
+    "dream": "Italie",
+    "travelStory": null,
+    "regret": null,
+    "books": 6,
+    "app": "TikTok",
+    "cinema": "9+",
+    "concerts": "3",
+    "party": "Un bon équilibre",
+    "brokePledge": false,
+    "newSport": false,
+    "events": [
+      "déménagement",
+      "excuse pour annuler une soirée"
+    ]
+  },
+  {
+    "name": "Inès",
+    "plane": true,
+    "dream": "Corée du Sud",
+    "travelStory": null,
+    "regret": "un réveil qui simule le lever du soleil",
+    "books": 9,
+    "app": "Instagram",
+    "cinema": "9+",
+    "concerts": "2",
+    "party": "Retraite anticipée",
+    "brokePledge": false,
+    "newSport": true,
+    "events": [
+      "déménagement",
+      "excuse pour annuler une soirée"
+    ]
+  },
+  {
+    "name": "Hugo",
+    "plane": false,
+    "dream": "Grèce",
+    "travelStory": null,
+    "regret": null,
+    "books": 0,
+    "app": "Instagram",
+    "cinema": "1-3",
+    "concerts": "3",
+    "party": "J’ai besoin de repos",
+    "brokePledge": true,
+    "newSport": false,
+    "events": [
+      "adoption"
+    ]
+  },
+  {
+    "name": "Maya",
+    "plane": false,
+    "dream": null,
+    "travelStory": null,
+    "regret": null,
+    "books": 4,
+    "app": "TikTok",
+    "cinema": "1-3",
+    "concerts": "2",
+    "party": "Un agenda de ministre",
+    "brokePledge": true,
+    "newSport": true,
+    "events": []
+  },
+  {
+    "name": "Tom",
+    "plane": true,
+    "dream": "Japon",
+    "travelStory": null,
+    "regret": null,
+    "books": 2,
+    "app": "X",
+    "cinema": "4-8",
+    "concerts": "4+",
+    "party": "J’ai besoin de repos",
+    "brokePledge": true,
+    "newSport": false,
+    "events": [
+      "manif",
+      "excuse pour annuler une soirée"
+    ]
+  },
+  {
+    "name": "Nina",
+    "plane": true,
+    "dream": "Maroc",
+    "travelStory": null,
+    "regret": "un ukulélé",
+    "books": 3,
+    "app": null,
+    "cinema": "4-8",
+    "concerts": "1",
+    "party": "J’ai besoin de repos",
+    "brokePledge": true,
+    "newSport": true,
+    "events": [
+      "manif",
+      "excuse pour annuler une soirée"
+    ]
+  },
+  {
+    "name": "Sam",
+    "plane": true,
+    "dream": "Canada",
+    "travelStory": null,
+    "regret": null,
+    "books": 17,
+    "app": "Instagram",
+    "cinema": "9+",
+    "concerts": "1",
+    "party": "Un bon équilibre",
+    "brokePledge": false,
+    "newSport": false,
+    "events": []
+  },
+  {
+    "name": "Léa",
+    "plane": true,
+    "dream": "Islande",
+    "travelStory": null,
+    "regret": null,
+    "books": null,
+    "app": "TikTok",
+    "cinema": "1-3",
+    "concerts": "2",
+    "party": "Retraite anticipée",
+    "brokePledge": false,
+    "newSport": true,
+    "events": [
+      "excuse pour annuler une soirée"
+    ]
+  }
+]

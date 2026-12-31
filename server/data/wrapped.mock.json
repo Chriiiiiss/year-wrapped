@@ -1,0 +1,250 @@
+{
+  "mock": true,
+  "slides": [
+    {
+      "id": "s01",
+      "type": "chapter",
+      "title": "Voyages",
+      "subtitle": "On part où en 2027 ?"
+    },
+    {
+      "id": "s02",
+      "type": "stat",
+      "value": "9 sur 15",
+      "caption": "ont pris l’avion cette année."
+    },
+    {
+      "id": "s03",
+      "type": "question",
+      "prompt": "Quelle destination revient le plus pour 2027 ?",
+      "options": [
+        "Japon",
+        "Islande",
+        "Canada",
+        "Italie"
+      ],
+      "correctIndex": 0,
+      "explanation": "Le Japon décroche 4 voix sur 14 réponses.",
+      "mode": "choice"
+    },
+    {
+      "id": "s04",
+      "type": "question",
+      "prompt": "Qui a raconté cette histoire ?",
+      "options": [
+        "Camille",
+        "Hugo",
+        "Inès",
+        "Jules",
+        "Léa",
+        "Lina",
+        "Lou",
+        "Max",
+        "Maya",
+        "Nina",
+        "Noé",
+        "Sam",
+        "Tom",
+        "Yanis",
+        "Zoé"
+      ],
+      "correctIndex": 14,
+      "explanation": "C’était Zoé. Le bon nom de ville, le mauvais pays.",
+      "mode": "story",
+      "quote": "J’ai pris un train pour Vienne. Je voulais aller en Autriche, j’ai fini en Isère."
+    },
+    {
+      "id": "s05",
+      "type": "chapter",
+      "title": "Achats et dépenses",
+      "subtitle": "Ça avait l’air utile sur la photo."
+    },
+    {
+      "id": "s06",
+      "type": "stat",
+      "value": "5",
+      "caption": "achats regrettés racontés dans le formulaire."
+    },
+    {
+      "id": "s07",
+      "type": "question",
+      "prompt": "Qui regrette son kayak gonflable ?",
+      "options": [
+        "Camille",
+        "Hugo",
+        "Inès",
+        "Jules",
+        "Léa",
+        "Lina",
+        "Lou",
+        "Max",
+        "Maya",
+        "Nina",
+        "Noé",
+        "Sam",
+        "Tom",
+        "Yanis",
+        "Zoé"
+      ],
+      "correctIndex": 7,
+      "explanation": "Le kayak a fait une sortie. Depuis, il occupe le couloir.",
+      "mode": "person"
+    },
+    {
+      "id": "s08",
+      "type": "chapter",
+      "title": "Culture et loisirs",
+      "subtitle": "Un dernier chapitre et je dors."
+    },
+    {
+      "id": "s09",
+      "type": "stat",
+      "value": "65",
+      "caption": "livres lus à nous tous, sur 14 réponses chiffrées."
+    },
+    {
+      "id": "s10",
+      "type": "question",
+      "prompt": "Qui a lu le plus de livres en 2026 ?",
+      "options": [
+        "Camille",
+        "Hugo",
+        "Inès",
+        "Jules",
+        "Léa",
+        "Lina",
+        "Lou",
+        "Max",
+        "Maya",
+        "Nina",
+        "Noé",
+        "Sam",
+        "Tom",
+        "Yanis",
+        "Zoé"
+      ],
+      "correctIndex": 11,
+      "explanation": "Le record est de 17 livres.",
+      "mode": "person"
+    },
+    {
+      "id": "s11",
+      "type": "question",
+      "prompt": "Quelle appli a-t-on le plus envie de supprimer ?",
+      "options": [
+        "TikTok",
+        "Reddit",
+        "Instagram",
+        "X"
+      ],
+      "correctIndex": 0,
+      "explanation": "TikTok obtient 6 voix, Instagram en obtient 4.",
+      "mode": "choice"
+    },
+    {
+      "id": "s12",
+      "type": "leaderboard",
+      "limit": 5
+    },
+    {
+      "id": "s13",
+      "type": "chapter",
+      "title": "Sorties",
+      "subtitle": "Vous avez gardé les billets ?"
+    },
+    {
+      "id": "s14",
+      "type": "stat",
+      "value": "3 sur 14",
+      "caption": "ont vu au moins quatre concerts ou festivals."
+    },
+    {
+      "id": "s15",
+      "type": "question",
+      "prompt": "Sur les 14 personnes qui ont répondu, combien sont allées au cinéma au moins 9 fois ?",
+      "explanation": "Sur 14 réponses, 5 dans la tranche la plus haute.",
+      "mode": "estimate",
+      "target": 5,
+      "min": 0,
+      "max": 14
+    },
+    {
+      "id": "s16",
+      "type": "chapter",
+      "title": "Soirées",
+      "subtitle": "« Je passe juste dire bonjour. »"
+    },
+    {
+      "id": "s17",
+      "type": "stat",
+      "value": "2 sur 15",
+      "caption": "se déclarent déjà à la retraite des soirées."
+    },
+    {
+      "id": "s18",
+      "type": "question",
+      "prompt": "Plus de la moitié du groupe a bu après avoir annoncé « Ce soir, je ne bois pas ».",
+      "options": [
+        "Vrai",
+        "Faux"
+      ],
+      "correctIndex": 0,
+      "explanation": "8 sur 15. On ignore combien de fois.",
+      "mode": "boolean"
+    },
+    {
+      "id": "s19",
+      "type": "question",
+      "prompt": "Quelle autre réponse a obtenu autant de voix que « J’ai besoin de repos » ?",
+      "options": [
+        "Quelques sorties par-ci par-là",
+        "Retraite anticipée",
+        "Un bon équilibre",
+        "Un agenda de ministre"
+      ],
+      "correctIndex": 2,
+      "explanation": "Égalité à quatre voix avec « J’ai besoin de repos ».",
+      "mode": "choice"
+    },
+    {
+      "id": "s20",
+      "type": "chapter",
+      "title": "Vie quotidienne",
+      "subtitle": "Et entre deux soirées ?"
+    },
+    {
+      "id": "s21",
+      "type": "stat",
+      "value": "8 sur 15",
+      "caption": "ont commencé ou repris une activité physique."
+    },
+    {
+      "id": "s22",
+      "type": "question",
+      "prompt": "Lequel de ces événements a concerné le plus de monde ?",
+      "options": [
+        "Déménager",
+        "Adopter un animal",
+        "Participer à une manif"
+      ],
+      "correctIndex": 2,
+      "explanation": "5 personnes en manif, 4 ont déménagé et 2 ont adopté un animal.",
+      "mode": "choice"
+    },
+    {
+      "id": "s23",
+      "type": "question",
+      "prompt": "Sur les 15 personnes interrogées, combien ont inventé une excuse pour annuler une soirée ?",
+      "explanation": "Dix personnes sur quinze. Merci d’être venus ce soir.",
+      "mode": "estimate",
+      "target": 10,
+      "min": 0,
+      "max": 15
+    },
+    {
+      "id": "s24",
+      "type": "leaderboard",
+      "limit": 3
+    }
+  ]
+}
