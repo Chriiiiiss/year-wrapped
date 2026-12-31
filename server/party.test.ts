@@ -145,3 +145,24 @@ test('la reprise conserve le vote, la révélation ne marque qu’une fois et la
     await server.close()
   }
 })
+
+// DEPLOY.md §5 : limiter les essais de clé organisateur répétés, sans bloquer la bonne clé avant le seuil.
+test('la sixième tentative de clé organisateur en une minute est refusée même avec la bonne clé', async () => {
+  const hostKey = 'demo-test-organisateur'
+  const { http, io: server } = createPartyServer({ deck: loadDemoDeck(), hostKey, origin: 'http://localhost:5173' })
+  http.listen(0, '127.0.0.1')
+  await once(http, 'listening')
+  const address = http.address()
+  assert(address && typeof address !== 'string')
+  const socket: Client = io(`http://127.0.0.1:${address.port}`, { forceNew: true, reconnection: false })
+  try {
+    await new Promise<void>(resolve => socket.once('connect', resolve))
+    const send = socket.timeout(2000)
+    for (let i = 0; i < 5; i++) assert.equal((await send.emitWithAck('host:create', { hostKey: 'mauvaise' })).ok, false)
+    const blocked = await send.emitWithAck('host:create', { hostKey })
+    assert.equal(blocked.ok, false)
+  } finally {
+    socket.disconnect()
+    await server.close()
+  }
+})

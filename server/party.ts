@@ -50,6 +50,16 @@ export function createPartyServer({ deck, hostKey, origin, production = false }:
     if (player?.socketId) io.to(player.socketId).emit('me', privateState(room, token, player))
   }
 
+  const failures = new Map<string, number[]>()
+  function limited(socket: { handshake: { headers: Record<string, string | string[] | undefined>; address: string } }, kind: string, max: number) {
+    const forwarded = production ? String(socket.handshake.headers['x-forwarded-for'] ?? '').split(',').pop()?.trim() : ''
+    const key = `${kind}:${forwarded || socket.handshake.address}`
+    const now = Date.now()
+    const recent = (failures.get(key) ?? []).filter(time => now - time < 60_000)
+    failures.set(key, recent)
+    return { blocked: recent.length >= max, fail: () => failures.set(key, [...recent, now]) }
+  }
+
   io.on('connection', socket => {
     function bind(room: Room, session: Session) {
       const player = session.role === 'player' ? room.players.get(session.token) : undefined
@@ -63,8 +73,13 @@ export function createPartyServer({ deck, hostKey, origin, production = false }:
 
     socket.on('host:create', (input, ack) => {
       if (typeof ack !== 'function') return
+      const attempts = limited(socket, 'create', 5)
+      if (attempts.blocked) return failure(ack, 'Trop de tentatives. Réessaie dans une minute.')
       const parsed = createInput.safeParse(input)
-      if (!parsed.success || parsed.data.hostKey !== hostKey) return failure(ack, 'Clé organisateur incorrecte.')
+      if (!parsed.success || parsed.data.hostKey !== hostKey) {
+        attempts.fail()
+        return failure(ack, 'Clé organisateur incorrecte.')
+      }
       if (room) return failure(ack, 'Une partie est déjà en cours.')
       room = createRoom(deck)
       bind(room, { role: 'host', token: room.hostToken })
@@ -74,9 +89,14 @@ export function createPartyServer({ deck, hostKey, origin, production = false }:
 
     socket.on('player:join', (input, ack) => {
       if (typeof ack !== 'function') return
+      const attempts = limited(socket, 'join', 30)
+      if (attempts.blocked) return failure(ack, 'Trop de tentatives. Réessaie dans une minute.')
       const parsed = joinInput.safeParse(input)
       if (!parsed.success) return failure(ack, 'Saisis un code à quatre chiffres et un pseudo de 1 à 20 caractères.')
-      if (!room || room.code !== parsed.data.code) return failure(ack, 'Ce code ne correspond à aucune partie.')
+      if (!room || room.code !== parsed.data.code) {
+        attempts.fail()
+        return failure(ack, 'Ce code ne correspond à aucune partie.')
+      }
       if (socket.data.session) return failure(ack, 'Ce navigateur est déjà dans la partie.')
       if (currentSlide(room)?.type === 'leaderboard') return failure(ack, 'Cette partie est terminée.')
       const { nickname } = parsed.data
